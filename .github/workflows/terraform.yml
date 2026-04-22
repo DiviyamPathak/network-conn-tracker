@@ -1,0 +1,62 @@
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "src/**"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - "src/**"
+      - ".github/workflows/terraform.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_IN_AUTOMATION: "true"
+  AWS_REGION: "us-east-1"
+
+jobs:
+  terraform:
+    name: terraform-${{ matrix.environment }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - dev
+          - prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform fmt
+        run: terraform -chdir=infra fmt -check -recursive
+
+      - name: Terraform init
+        run: terraform -chdir=infra/environments/${{ matrix.environment }} init -backend=false
+
+      - name: Terraform validate
+        run: terraform -chdir=infra/environments/${{ matrix.environment }} validate
+
+      - name: Terraform plan
+        run: terraform -chdir=infra/environments/${{ matrix.environment }} plan -input=false -no-color
