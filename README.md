@@ -72,7 +72,7 @@ Deploy dev:
 
 ```bash
 terraform -chdir=infra/environments/dev init
-terraform -chdir=infra/environments/dev fmt -recursive
+terraform -chdir=infra fmt -recursive
 terraform -chdir=infra/environments/dev validate
 terraform -chdir=infra/environments/dev plan
 terraform -chdir=infra/environments/dev apply
