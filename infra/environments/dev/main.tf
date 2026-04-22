@@ -43,7 +43,7 @@ module "network_latency_tracker" {
   ping_max_workers            = 10
   log_retention_in_days       = 14
 
-  deletion_protection_enabled = false
+  deletion_protection_enabled  = false
   api_detailed_metrics_enabled = false
 
   cors_allow_origins = var.cors_allow_origins
